@@ -18,6 +18,10 @@ SWING_PER_SPEED = 0.03   # degrees of lean per px/s of horizontal speed
 MAX_ANGLE = 32.0
 
 _anchors: dict[str, float] = {}
+SPRITE_W = 192       # width of the walking/sitting sprite images
+# sit-sprite px per scruff-image px. All scruff images share the same framing (head ~315 px wide),
+# and the sitting cats' heads are ~70 px wide in their 192 px sprite, so 70/315 ~= 0.225.
+HEAD_RATIO = 0.225
 
 
 def scruff_pixmap(breed: str) -> QPixmap | None:
@@ -52,14 +56,16 @@ class ScruffView(QWidget):
         self._timer.timeout.connect(self._tick)
 
     # --------------------------------------------------------------- public
-    def start(self, breed: str, height: float, cursor: QPoint) -> bool:
+    def start(self, breed: str, cat_window_width: float, cursor: QPoint) -> bool:
+        """cat_window_width: width of the walking cat's window, so the hanging cat gets the same size."""
         pix = scruff_pixmap(breed)
         if pix is None:
             return False
         self.pix = pix
         self.anchor = _anchor_x(breed, pix)
-        self.cat_h = height
-        self.cat_w = height * pix.width() / pix.height()
+        screen_px_per_sprite_px = cat_window_width / SPRITE_W
+        self.cat_h = pix.height() * HEAD_RATIO * screen_px_per_sprite_px
+        self.cat_w = self.cat_h * pix.width() / pix.height()
         # wide enough for the biggest swing: sin(42 deg) * height on each side, plus the body width
         reach = self.cat_h * math.sin(math.radians(MAX_ANGLE * 1.3)) + self.cat_w
         self.setFixedSize(int(2 * reach + 10), int(self.cat_h + TOP_PAD + 10))

@@ -1,4 +1,4 @@
-# Desktop Cat — גרסה 0.6
+# Desktop Cat — גרסה 0.7
 
 חתול שחי על שולחן העבודה של Windows ושומר על הפוקוס שלך.
 
@@ -124,3 +124,11 @@ python tools/make_peek.py tuxedo path\to\image.png
 ```
 python tools/make_scruff.py black path\to\image.png
 ```
+
+## החלפת כל התנוחות של גזע אחד
+
+שורה אחת מ־ChatGPT עם 7 תנוחות, משמאל לימין: sit, walk1, sleep, walk2, stretch, angry, happy.
+```
+python tools/slice_row.py orange path\to\row.png
+```
+הכלי מחליף את 7 התמונות של הגזע ואת האייקון שלו, ושומר על אותו גודל על המסך.

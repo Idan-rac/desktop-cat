@@ -35,3 +35,4 @@ if out.height > 700:
 dst = os.path.join(os.path.dirname(__file__), "..", "deskcat", "assets", "cats", f"{breed}_scruff.png")
 out.save(dst)
 print("saved", dst, out.size)
+

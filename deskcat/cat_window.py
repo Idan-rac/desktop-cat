@@ -329,7 +329,7 @@ class CatWindow(QWidget):
             self.platform_hwnd, self.platform_rect = 0, None
             self.drag_hist.clear()
             # carried by the scruff, like a mother cat does (if this breed has the image)
-            self.scruff_active = self.scruff.start(self.breed, self.height() * 1.8, g)
+            self.scruff_active = self.scruff.start(self.breed, self.width(), g)
             if self.scruff_active:
                 self.bubble.hide()
                 self.update()
