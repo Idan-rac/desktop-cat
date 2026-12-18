@@ -14,6 +14,7 @@ from PySide6.QtGui import QCursor, QPainter
 from PySide6.QtWidgets import QWidget
 
 from . import sprites
+from .scruff import ScruffView
 from .widgets import OVERLAY_FLAGS, SpeechBubble
 
 FPS = 60
@@ -69,6 +70,8 @@ class CatWindow(QWidget):
         self.press_global: QPoint | None = None
         self.drag_dx = self.drag_dy = 0.0
         self.drag_hist: list[tuple[float, float, float]] = []
+        self.scruff = ScruffView()
+        self.scruff_active = False
 
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
@@ -325,8 +328,15 @@ class CatWindow(QWidget):
             self.state_time = 0.0
             self.platform_hwnd, self.platform_rect = 0, None
             self.drag_hist.clear()
+            # carried by the scruff, like a mother cat does (if this breed has the image)
+            self.scruff_active = self.scruff.start(self.breed, self.height() * 1.8, g)
+            if self.scruff_active:
+                self.bubble.hide()
+                self.update()
         if self.state == "dragged":
             self.x, self.feet_y = g.x() + self.drag_dx, g.y() + self.drag_dy
+            if self.scruff_active:
+                self.scruff.move_to(g)
             self.drag_hist.append((time.monotonic(), self.x, self.feet_y))
             self.drag_hist = self.drag_hist[-6:]
             self._place()
@@ -341,6 +351,12 @@ class CatWindow(QWidget):
                 if t1 - t0 > 0.001:
                     vx = max(-900.0, min(900.0, (x1 - x0) / (t1 - t0)))
                     vy = max(-900.0, min(0.0, (y1 - y0) / (t1 - t0)))
+            if self.scruff_active:  # drop from where the hanging cat's paws are
+                g = e.globalPosition().toPoint()
+                self.x, self.feet_y = float(g.x()), g.y() + self.scruff.feet_offset
+                self.scruff.stop()
+                self.scruff_active = False
+                self._place()
             self.jumping = False
             self._start_air(vx, vy)
         else:
@@ -369,6 +385,8 @@ class CatWindow(QWidget):
         self.bubble.follow(self.x, head_top)
 
     def paintEvent(self, _event) -> None:
+        if self.scruff_active:
+            return  # the ScruffView draws the cat while it is carried
         now = time.monotonic()
         pose, frame = self._pose()
         mood = self.mood if now < self.mood_until else "normal"

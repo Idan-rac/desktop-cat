@@ -1,4 +1,4 @@
-# Desktop Cat — גרסה 0.4
+# Desktop Cat — גרסה 0.6
 
 חתול שחי על שולחן העבודה של Windows ושומר על הפוקוס שלך.
 
@@ -114,4 +114,13 @@ tools/
 ```
 pip install rembg onnxruntime opencv-python
 python tools/make_peek.py tuxedo path\to\image.png
+```
+
+## חתול מורם מהעורף
+
+כשגוררים את החתול, הוא מוצג תלוי מהעורף מתחת לסמן העכבר ומתנדנד לפי מהירות התנועה (`deskcat/scruff.py`).
+התמונות: `deskcat/assets/cats/<breed>_scruff.png`. לגזע בלי תמונה מוצגת תנוחת הנפילה הרגילה.
+המרה של תמונה מ־ChatGPT:
+```
+python tools/make_scruff.py black path\to\image.png
 ```
