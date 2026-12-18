@@ -38,6 +38,7 @@ class CatWindow(QWidget):
         self.set_scale(config.data["scale"])
 
         self.bubble = SpeechBubble()
+        self.pill = None  # TimerPill, set by the app
 
         start_x = world.screen_center_x(0)
         self.x = start_x
@@ -109,6 +110,8 @@ class CatWindow(QWidget):
         if not self.paused:
             self.paused = True
             self.bubble.hide()
+            if self.pill is not None:
+                self.pill.hide()
             self.hide()
 
     def resume(self) -> None:
@@ -359,7 +362,11 @@ class CatWindow(QWidget):
     def _place(self) -> None:
         top = self.feet_y - sprites.FEET_Y * self.scale_
         self.move(int(self.x - self.width() / 2), int(top))
-        self.bubble.follow(self.x, top + 8 * self.scale_)
+        head_top = top + 8 * self.scale_
+        if self.pill is not None and self.pill.isVisible():
+            self.pill.follow(self.x, head_top)
+            head_top = self.pill.y()
+        self.bubble.follow(self.x, head_top)
 
     def paintEvent(self, _event) -> None:
         now = time.monotonic()

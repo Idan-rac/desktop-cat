@@ -7,6 +7,8 @@ from pathlib import Path
 
 DEFAULTS = {
     "breed": "orange",
+    "user_name": "",
+    "timer_preset": "short",
     "scale": 2.5,
     "focus_minutes": 25,
     "break_minutes": 5,

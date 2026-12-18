@@ -1,4 +1,4 @@
-# Desktop Cat — גרסה 0.3
+# Desktop Cat — גרסה 0.4
 
 חתול שחי על שולחן העבודה של Windows ושומר על הפוקוס שלך.
 
@@ -6,9 +6,11 @@
 
 - ממשק באנגלית
 - 3 גדלים: Small / Medium / Large (פי 2.0 / 2.5 / 3.0)
-- טיימר פוקוס: 25 / 50 / 90 דקות או Custom
-- אורך הפסקה: 5 / 10 / 15 דקות או Custom. אחרי הפוקוס מתחילה ספירה לאחור של ההפסקה
-- Take a break now: הפסקה מיידית בלי פוקוס
+- **Focus timer** (קליק על האייקון ב־tray או Focus timer... בתפריט): Short 25/5, Medium 50/10, Long 90/15, Custom
+- Pause / Resume / Stop / Skip break
+- תגית ספירה לאחור מעל החתול. לחיצה עליה פותחת את הטיימר
+- **רגע הסיום:** חתול גדול עולה מה־taskbar, קורא לך בשם ומציע Start break או 5 more minutes
+- Your name... בתפריט
 - כשגוררים חלון שהחתול עומד עליו, המיקום של החלון נקרא בכל פריים (60 FPS)
 - 7 סוגי חתולים: ג'ינג'י, שחור, כחול רוסי, רגדול, טוקסידו, סיאמי, קליקו
 - ציורים: 49 sprites מהגיליון `cats.png` (7 גזעים x 7 תנוחות)
@@ -104,3 +106,12 @@ tools/
 | happy     | אחרי ליטוף                   | קדימה                  |
 
 הקוד הופך את התמונה כשצריך (IMAGE_FACING ב־sprites.py).
+
+## תמונות "peek" (החתול הגדול)
+
+`deskcat/assets/cats/<breed>_peek.png`. בלי הקובץ, האפליקציה משתמשת בחלק העליון של תמונת הישיבה.
+המרה של תמונה מ־ChatGPT:
+```
+pip install rembg onnxruntime opencv-python
+python tools/make_peek.py tuxedo path\to\image.png
+```
