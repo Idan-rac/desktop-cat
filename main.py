@@ -10,6 +10,7 @@ from deskcat.cat_window import CatWindow
 from deskcat.config import Config
 from deskcat.focus import BreakReminder, FocusController
 from deskcat.peek import PeekCat
+from deskcat.sounds import Sounds
 from deskcat.theme import mmss
 from deskcat.timer_ui import TimerPanel, TimerPill
 from deskcat.widgets import GuardOverlay
@@ -36,6 +37,7 @@ class App:
         self.panel = TimerPanel(self.focus, self.config,
                                 lambda size: sprites.make_icon_pixmap(self.config.data["breed"], size))
         self.peek = PeekCat(self.config)
+        self.sounds = Sounds(self.config)
         self._peek_actions = (None, None)
 
         self.menu = self._build_menu()
@@ -71,9 +73,11 @@ class App:
     def _wire(self):
         f = self.focus
         self.cat.menu_requested.connect(lambda pos: self.menu.popup(pos))
+        self.cat.petted.connect(self.sounds.purr)
         self.pill.clicked.connect(self.open_panel)
 
         f.changed.connect(self._update_pill)
+        f.started.connect(lambda fm, bm: self.sounds.meow())
         f.started.connect(lambda fm, bm: (self.panel.hide(),
                                           self.cat.say(f"{fm} minutes of focus.\nI've got your back.", 4)))
         f.stopped.connect(self._on_stopped)
@@ -132,6 +136,7 @@ class App:
         floor = self.world.floor_at(self.cat.x)
         center = self.world.screen_center_x(self.cat.x)
         self.peek.show_message(title, text, primary[0], secondary[0], floor, center, phase)
+        self.sounds.meow()
 
     def _run_peek_action(self, i):
         action = self._peek_actions[i]
@@ -210,6 +215,11 @@ class App:
             size_group.addAction(act)
             sizes.addAction(act)
 
+        sound_action = QAction("Sounds", menu, checkable=True)
+        sound_action.setChecked(self.config.data["sound_enabled"])
+        sound_action.toggled.connect(self._set_sound)
+        menu.addAction(sound_action)
+
         name_action = QAction("Your name...", menu)
         name_action.triggered.connect(self._ask_name)
         menu.addAction(name_action)
@@ -275,6 +285,11 @@ class App:
         if self.tray:
             self.tray.setIcon(QIcon(sprites.make_icon_pixmap(key)))
         self.panel.refresh()
+
+    def _set_sound(self, on):
+        self.config.set("sound_enabled", on)
+        if not on:
+            self.sounds.stop_all()
 
     def _set_scale(self, value):
         self.config.set("scale", value)

@@ -8,6 +8,8 @@ from pathlib import Path
 DEFAULTS = {
     "breed": "orange",
     "user_name": "",
+    "sound_enabled": True,
+    "sound_volume": 1.0,
     "timer_preset": "short",
     "scale": 2.5,
     "focus_minutes": 25,
